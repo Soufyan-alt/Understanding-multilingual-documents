@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Independent Supply Chain Document Processor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --main-bg: #F9FAFB;
+            --main-text: #1E3A8A;
+            --error-alert: #EF4444;
+            --success-status: #10B981;
+            --cta-button: #3B82F6;
+        }
+        
+        body {
+            background-color: var(--main-bg);
+            color: var(--main-text);
+        }
+        
+        .document-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .document-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: var(--cta-button);
+        }
+        
+        .status-badge {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(5px);
+        }
+        
+        .learning-indicator {
+            animation: learning 3s infinite;
+        }
+        
+        @keyframes learning {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .supply-chain-icon {
+            background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-shipping-fast text-3xl mr-3 supply-chain-icon"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">Supply Chain Processor</h1>
+                        <p class="text-xs text-gray-500">Independent Document Intelligence</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 bg-gray-100 px-3 py-1 rounded-full">
+                        <i class="fas fa-brain text-sm text-blue-600"></i>
+                        <span class="text-sm font-medium">mBERT Active</span>
+                    </div>
+                    <select class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option>English</option>
+                        <option>Español</option>
+                        <option>中文</option>
+                        <option>Français</option>
+                        <option>Deutsch</option>
+                        <option>日本語</option>
+                        <option>한국어</option>
+                        <option>Português</option>
+                        <option>Русский</option>
+                        <option>Italiano</option>
+                        <option>Nederlands</option>
+                        <option>العربية</option>
+                    </select>
+                    <button class="relative p-2 text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute top-0 right-0 h-3 w-3 bg-red-500 rounded-full pulse-dot"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- AI Status Banner -->
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 mb-6 border border-blue-200">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-robot text-2xl text-blue-600"></i>
+                    <div>
+                        <h3 class="font-semibold text-blue-900">AI Processing Status</h3>
+                        <p class="text-sm text-blue-700">mBERT Model: Active | Isolation Forest: Running | RL Learning: Enabled</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-600">Accuracy:</span>
+                    <span class="text-lg font-bold text-green-600">98.7%</span>
+                    <i class="fas fa-arrow-up text-green-500 text-sm"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Documents Processed</p>
+                        <p class="text-3xl font-bold mt-1">2,847</p>
+                        <p class="text-xs text-green-600 mt-1">
+                            <i class="fas fa-arrow-up"></i> 12.5% this week
+                        </p>
+                    </div>
+                    <i class="fas fa-file-invoice text-3xl text-blue-500"></i>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Verified Documents</p>
+                        <p class="text-3xl font-bold mt-1" style="color: var(--success-status);">2,654</p>
+                        <p class="text-xs text-gray-500 mt-1">93.2% success rate</p>
+                    </div>
+                    <i class="fas fa-check-circle text-3xl" style="color: var(--success-status);"></i>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-red-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Anomalies Detected</p>
+                        <p class="text-3xl font-bold mt-1" style="color: var(--error-alert);">193</p>
+                        <p class="text-xs text-red-600 mt-1">
+                            <i class="fas fa-exclamation-triangle"></i> 8 new today
+                        </p>
+                    </div>
+                    <i class="fas fa-exclamation-triangle text-3xl" style="color: var(--error-alert);"></i>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6 border-l-4 border-purple-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">AI Learning Cycles</p>
+                        <p class="text-3xl font-bold mt-1 text-purple-600">1,247</p>
+                        <p class="text-xs text-gray-500 mt-1">RL improvements</p>
+                    </div>
+                    <i class="fas fa-brain text-3xl text-purple-600 learning-indicator"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-4 mb-8">
+            <button onclick="showUploadModal()" class="px-6 py-3 rounded-lg text-white font-medium hover:shadow-lg transition-all duration-300 flex items-center" style="background-color: var(--cta-button);">
+                <i class="fas fa-cloud-upload-alt mr-2"></i>Upload Document
+            </button>
+            <button class="px-6 py-3 rounded-lg border-2 border-gray-300 text-gray-700 font-medium hover:border-blue-500 hover:text-blue-500 transition-all duration-300 flex items-center">
+                <i class="fas fa-cogs mr-2"></i>Processing Settings
+            </button>
+            <button class="px-6 py-3 rounded-lg border-2 border-gray-300 text-gray-700 font-medium hover:border-purple-500 hover:text-purple-500 transition-all duration-300 flex items-center">
+                <i class="fas fa-graduation-cap mr-2"></i>Train AI Models
+            </button>
+            <button class="px-6 py-3 rounded-lg border-2 border-gray-300 text-gray-700 font-medium hover:border-green-500 hover:text-green-500 transition-all duration-300 flex items-center">
+                <i class="fas fa-download mr-2"></i>Export Reports
+            </button>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Anomalies by Document Type & Language</h3>
+                    <select class="text-sm border border-gray-300 rounded px-2 py-1">
+                        <option>Last 30 Days</option>
+                        <option>Last 7 Days</option>
+                        <option>All Time</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="languageChart"></canvas>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold mb-4">Anomaly Classification</h3>
+                <div class="chart-container">
+                    <canvas id="anomalyTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supply Chain Flow Visualization -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h3 class="text-lg font-semibold mb-4">Document Processing Pipeline</h3>
+            <div class="flex items-center justify-between relative">
+                <div class="absolute top-1/2 left-0 right-0 h-1 bg-gray-200 transform -translate-y-1/2"></div>
+                <div class="relative flex items-center space-x-8">
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center text-white shadow-lg">
+                            <i class="fas fa-upload text-2xl"></i>
+                        </div>
+                        <p class="mt-2 text-sm font-medium">Upload</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center text-white shadow-lg">
+                            <i class="fas fa-language text-2xl"></i>
+                        </div>
+                        <p class="mt-2 text-sm font-medium">mBERT</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 bg-yellow-500 rounded-full flex items-center justify-center text-white shadow-lg">
+                            <i class="fas fa-search text-2xl"></i>
+                        </div>
+                        <p class="mt-2 text-sm font-medium">Analysis</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center text-white shadow-lg">
+                            <i class="fas fa-exclamation-triangle text-2xl"></i>
+                        </div>
+                        <p class="mt-2 text-sm font-medium">Detection</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center text-white shadow-lg">
+                            <i class="fas fa-check text-2xl"></i>
+                        </div>
+                        <p class="mt-2 text-sm font-medium">Verified</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents Grid -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-semibold">Recent Supply Chain Documents</h2>
+                <div class="flex items-center space-x-4">
+                    <input type="search" placeholder="Search by PO #, vendor, or amount..." class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <select class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option>All Document Types</option>
+                        <option>Invoices</option>
+                        <option>Purchase Orders</option>
+                        <option>Shipping Documents</option>
+                        <option>Customs Forms</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="documentsGrid">
+                <!-- Document cards will be dynamically inserted here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-20 right-4 z-50 space-y-2"></div>
+
+    <!-- Anomaly Review Modal -->
+    <div id="anomalyModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="modal-backdrop flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0 bg-black bg-opacity-50">
+            <div class="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-3xl sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full sm:mx-0 sm:h-10 sm:w-10" style="background-color: #FEE2E2;">
+                            <i class="fas fa-exclamation-triangle" style="color: var(--error-alert);"></i>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left flex-1">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modalTitle">
+                                Supply Chain Anomaly Detected
+                            </h3>
+                            <div class="mt-4">
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div class="bg-gray-50 rounded-lg p-4">
+                                        <h4 class="font-semibold mb-2">Document Information</h4>
+                                        <div id="documentDetails" class="space-y-2 text-sm">
+                                            <!-- Document details will be inserted here -->
+                                        </div>
+                                    </div>
+                                    <div class="bg-red-50 rounded-lg p-4">
+                                        <h4 class="font-semibold mb-2 text-red-800">Anomaly Details</h4>
+                                        <div id="anomalyDetails" class="space-y-2 text-sm text-red-700">
+                                            <!-- Anomaly details will be inserted here -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-blue-50 rounded-lg p-4 mb-4">
+                                    <h4 class="font-semibold mb-2 text-blue-800">AI Recommendations</h4>
+                                    <div id="aiRecommendations" class="space-y-2 text-sm text-blue-700">
+                                        <!-- AI recommendations will be inserted here -->
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="autoLearn" class="mr-2 h-4 w-4 text-blue-600 rounded">
+                                        <span class="text-sm">Enable AI self-learning from this correction</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button onclick="correctAnomaly()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white sm:ml-3 sm:w-auto sm:text-sm" style="background-color: var(--cta-button);">
+                        <i class="fas fa-magic mr-2"></i>Apply Correction
+                    </button>
+                    <button onclick="closeAnomalyModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample document data for supply chain
+        const documents = [
+            {
+                id: 1,
+                name: "INV-2024-SC-001.pdf",
+                type: "Invoice",
+                language: "English",
+                status: "verified",
+                date: "2024-01-15",
+                vendor: "Global Supplies Inc.",
+                poNumber: "PO-2024-0456",
+                amount: "$12,450.00",
+                currency: "USD",
+                anomalies: [],
+                confidence: 0.98
+            },
+            {
+                id: 2,
+                name: "PO-2024-ES-023.pdf",
+                type: "Purchase Order",
+                language: "Spanish",
+                status: "anomaly",
+                date: "2024-01-14",
+                vendor: "Proveedores Unidos",
+                poNumber: "PO-2024-0457",
+                amount: "€5,200.00",
+                currency: "EUR",
+                anomalies: ["Quantity mismatch: Ordered 100 units, Invoiced 95 units", "Price per unit discrepancy: €52.00 vs €54.74"],
+                confidence: 0.72
+            },
+            {
+                id: 3,
+                name: "发票-2024-ZH-015.pdf",
+                type: "Invoice",
+                language: "Mandarin",
+                status: "verified",
+                date: "2024-01-13",
+                vendor: "亚洲制造有限公司",
+                poNumber: "PO-2024-0458",
+                amount: "¥150,000.00",
+                currency: "CNY",
+                anomalies: [],
+                confidence: 0.96
+            },
+            {
+                id: 4,
+                name: "BL-2024-FR-089.pdf",
+                type: "Bill of Lading",
+                language: "French",
+                status: "anomaly",
+                date: "2024-01-12",
+                vendor: "Transport Maritime SAS",
+                poNumber: "PO-2024-0459",
+                amount: "€3,200.00",
+                currency: "EUR",
+                anomalies: ["Missing container number", "Incorrect weight specification: 2,500kg vs 2,750kg"],
+                confidence: 0.65
+            },
+            {
+                id: 5,
+                name: "CN-2024-DE-045.pdf",
+                type: "Commercial Invoice",
+                language: "German",
+                status: "verified",
+                date: "2024-01-11",
+                vendor: "Industriebedarf GmbH",
+                poNumber: "PO-2024-0460",
+                amount: "€18,500.00",
+                currency: "EUR",
+                anomalies: [],
+                confidence: 0.99
+            },
+            {
+                id: 6,
+                name: "船積書類-2024-JA-032.pdf",
+                type: "Shipping Document",
+                language: "Japanese",
+                status: "anomaly",
+                date: "2024-01-10",
+                vendor: "日本物流株式会社",
+                poNumber: "PO-2024-0461",
+                amount: "¥2,800,000",
+                currency: "JPY",
+                anomalies: ["HS Code mismatch", "Duplicate line item detected"],
+                confidence: 0.58
+            }
+        ];
+
+        // Initialize charts
+        function initializeCharts() {
+            // Language Chart
+            const languageCtx = document.getElementById('languageChart').getContext('2d');
+            new Chart(languageCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['English', 'Spanish', 'Mandarin', 'French', 'German', 'Japanese', 'Others'],
+                    datasets: [
+                        {
+                            label: 'Invoices',
+                            data: [45, 32, 28, 22, 18, 15, 25],
+                            backgroundColor: '#3B82F6',
+                            borderColor: '#2563EB',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Purchase Orders',
+                            data: [38, 28, 25, 20, 15, 12, 20],
+                            backgroundColor: '#8B5CF6',
+                            borderColor: '#7C3AED',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Shipping Docs',
+                            data: [22, 18, 15, 12, 10, 8, 15],
+                            backgroundColor: '#10B981',
+                            borderColor: '#059669',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true,
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+
+            // Anomaly Type Chart
+            const anomalyTypeCtx = document.getElementById('anomalyTypeChart').getContext('2d');
+            new Chart(anomalyTypeCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Quantity Mismatch', 'Price Discrepancy', 'Missing Info', 'Format Error', 'Duplicate Entry', 'Currency Issue', 'Compliance'],
+                    datasets: [{
+                        label: 'Frequency',
+                        data: [85, 72, 68, 45, 38, 32, 58],
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        borderColor: '#EF4444',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#EF4444',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#EF4444'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render document cards
+        function renderDocuments() {
+            const grid = document.getElementById('documentsGrid');
+            grid.innerHTML = '';
+            
+            documents.forEach(doc => {
+                const card = document.createElement('div');
+                card.className = 'document-card bg-white rounded-lg shadow p-6 cursor-pointer';
+                card.onclick = () => doc.status === 'anomaly' ? showAnomalyModal(doc) : null;
+                
+                const statusIcon = doc.status === 'verified' 
+                    ? '<i class="fas fa-check-circle text-2xl" style="color: var(--success-status);"></i>'
+                    : '<i class="fas fa-exclamation-triangle text-2xl" style="color: var(--error-alert);"></i>';
+                
+                const statusBadge = doc.status === 'verified'
+                    ? '<span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full status-badge">Verified</span>'
+                    : '<span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full status-badge">Anomaly</span>';
+                
+                const confidenceBar = `
+                    <div class="mt-2">
+                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                            <span>AI Confidence</span>
+                            <span>${(doc.confidence * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="h-2 rounded-full transition-all duration-500" 
+                                 style="width: ${doc.confidence * 100}%; background-color: ${doc.confidence > 0.8 ? '#10B981' : doc.confidence > 0.6 ? '#F59E0B' : '#EF4444'}"></div>
+                        </div>
+                    </div>
+                `;
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-lg mb-1">${doc.name}</h3>
+                            <p class="text-gray-500 text-sm">${doc.type} • ${doc.language}</p>
+                        </div>
+                        ${statusIcon}
+                    </div>
+                    <div class="space-y-2 mb-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">Vendor:</span>
+                            <span class="font-medium">${doc.vendor}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">PO #:</span>
+                            <span>${doc.poNumber}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">Amount:</span>
+                            <span class="font-medium">${doc.amount} ${doc.currency}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">Date:</span>
+                            <span>${doc.date}</span>
+                        </div>
+                    </div>
+                    ${confidenceBar}
+                    <div class="flex justify-between items-center mt-4">
+                        ${statusBadge}
+                        ${doc.status === 'anomaly' ? 
+                            `<span class="text-xs text-red-600 font-medium">${doc.anomalies.length} issue(s)</span>` : 
+                            '<span class="text-xs text-green-600 font-medium">All clear</span>'
+                        }
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            
+            const bgColor = type === 'error' ? 'bg-red-500' : type === 'success' ? 'bg-green-500' : 'bg-blue-500';
+            const icon = type === 'error' ? 'fa-exclamation-circle' : type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
+            
+            notification.className = `notification-enter ${bgColor} text-white px-6 py-4 rounded-lg shadow-lg flex items-center space-x-3 max-w-sm`;
+            notification.innerHTML = `
+                <i class="fas ${icon}"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" class="ml-auto">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Show anomaly modal
+        let currentAnomalyDoc = null;
+        function showAnomalyModal(doc) {
+            currentAnomalyDoc = doc;
+            const modal = document.getElementById('anomalyModal');
+            const detailsDiv = document.getElementById('documentDetails');
+            const anomaliesDiv = document.getElementById('anomalyDetails');
+            const recommendationsDiv = document.getElementById('aiRecommendations');
+            
+            detailsDiv.innerHTML = `
+                <p><strong>Document:</strong> ${doc.name}</p>
+                <p><strong>Type:</strong> ${doc.type}</p>
+                <p><strong>Language:</strong> ${doc.language}</p>
+                <p><strong>Vendor:</strong> ${doc.vendor}</p>
+                <p><strong>PO Number:</strong> ${doc.poNumber}</p>
+                <p><strong>Amount:</strong> ${doc.amount} ${doc.currency}</p>
+                <p><strong>Date:</strong> ${doc.date}</p>
+                <p><strong>AI Confidence:</strong> ${(doc.confidence * 100).toFixed(1)}%</p>
+            `;
+            
+            anomaliesDiv.innerHTML = doc.anomalies.map(anomaly => 
+                `<p><i class="fas fa-times-circle mr-2"></i>${anomaly}</p>`
+            ).join('');
+            
+            // Generate AI recommendations based on anomaly type
+            const recommendations = [];
+            doc.anomalies.forEach(anomaly => {
+                if (anomaly.includes('Quantity')) {
+                    recommendations.push('Verify physical count against PO and invoice');
+                    recommendations.push('Check for partial shipments or backorders');
+                }
+                if (anomaly.includes('Price')) {
+                    recommendations.push('Review contract terms and pricing agreements');
+                    recommendations.push('Check for currency conversion errors');
+                }
+                if (anomaly.includes('Missing')) {
+                    recommendations.push('Contact vendor for missing information');
+                    recommendations.push('Check document attachments');
+                }
+                if (anomaly.includes('Duplicate')) {
+                    recommendations.push('Verify if duplicate entry is intentional');
+                    recommendations.push('Check for split shipments');
+                }
+            });
+            
+            recommendationsDiv.innerHTML = recommendations.map(rec => 
+                `<p><i class="fas fa-lightbulb mr-2"></i>${rec}</p>`
+            ).join('');
+            
+            modal.classList.remove('hidden');
+        }
+
+        // Close anomaly modal
+        function closeAnomalyModal() {
+            document.getElementById('anomalyModal').classList.add('hidden');
+            currentAnomalyDoc = null;
+        }
+
+        // Correct anomaly
+        function correctAnomaly() {
+            if (currentAnomalyDoc) {
+                const autoLearn = document.getElementById('autoLearn').checked;
+                
+                // Simulate correction process
+                showNotification('Anomaly corrected successfully!', 'success');
+                
+                if (autoLearn) {
+                    showNotification('AI model is learning from this correction...', 'info');
+                    setTimeout(() => {
+                        showNotification('Model accuracy improved to 98.9%', 'success');
+                        // Update confidence score
+                        currentAnomalyDoc.confidence = Math.min(currentAnomalyDoc.confidence + 0.05, 0.99);
+                    }, 2000);
+                }
+                
+                // Update document status
+                currentAnomalyDoc.status = 'verified';
+                currentAnomalyDoc.anomalies = [];
+                renderDocuments();
+                
+                closeAnomalyModal();
+            }
+        }
+
+        // Show upload modal (placeholder)
+        function showUploadModal() {
+            showNotification('Drag & drop upload feature coming soon!', 'info');
+        }
+
+        // Simulate real-time anomaly detection
+        function simulateAnomalyDetection() {
+            setInterval(() => {
+                if (Math.random() > 0.85) {
+                    const anomalyTypes = [
+                        'New anomaly detected in Spanish purchase order',
+                        'Quantity mismatch found in Mandarin invoice',
+                        'Price discrepancy detected in French shipping document',
+                        'Missing information in German commercial invoice',
+                        'Duplicate entry detected in Japanese customs form'
+                    ];
+                    const randomAnomaly = anomalyTypes[Math.floor(Math.random() * anomalyTypes.length)];
+                    showNotification(randomAnomaly, 'error');
+                }
+            }, 15000);
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            renderDocuments();
+            simulateAnomalyDetection();
+            
+            // Show welcome notification
+            setTimeout(() => {
+                showNotification('Supply Chain Processor initialized successfully!', 'success');
+            }, 500);
+        });
+
+        // Close modal on backdrop click
+        document.getElementById('anomalyModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAnomalyModal();
+            }
+        });
+    </script>
+</body>
+</html>
